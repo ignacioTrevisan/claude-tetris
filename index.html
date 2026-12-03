@@ -42,7 +42,7 @@
             <li><kbd>↑</kbd> rotar</li>
             <li><kbd>↓</kbd> bajar</li>
             <li><kbd>Space</kbd> caída</li>
-            <li><kbd>P</kbd> pausa</li>
+            <li><kbd>P</kbd> / <kbd>Esc</kbd> pausa</li>
           </ul>
         </div>
       </aside>
@@ -53,6 +53,43 @@
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
         <button id="restart-btn">Reiniciar</button>
+      </div>
+    </div>
+
+    <div id="pause-menu" class="pause-menu hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title" tabindex="-1">
+      <div id="pause-main" class="pause-view">
+        <p id="pause-title" class="pause-title">PAUSA</p>
+        <button type="button" id="pause-resume-btn" class="pause-btn pause-btn-primary">Reanudar</button>
+        <button type="button" id="pause-restart-btn" class="pause-btn">Reiniciar</button>
+        <button type="button" id="pause-controls-btn" class="pause-btn">Ver controles</button>
+        <div class="pause-level">
+          <label for="pause-level-select">Nivel inicial</label>
+          <select id="pause-level-select">
+            <option value="1" selected>1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+          </select>
+          <span class="pause-hint">Se aplica a la próxima partida</span>
+        </div>
+      </div>
+
+      <div id="pause-controls-view" class="pause-view hidden">
+        <p class="pause-title">CONTROLES</p>
+        <ul class="pause-controls-list">
+          <li><kbd>←</kbd><kbd>→</kbd> mover</li>
+          <li><kbd>↑</kbd><kbd>X</kbd> rotar</li>
+          <li><kbd>↓</kbd> bajar</li>
+          <li><kbd>Space</kbd> caída</li>
+          <li><kbd>P</kbd><kbd>Esc</kbd> pausa</li>
+        </ul>
+        <button type="button" id="pause-back-btn" class="pause-btn">Volver</button>
       </div>
     </div>
   </div>
