@@ -38,6 +38,53 @@ body.light-mode {
   --toggle-text: #3a3a6a;
 }
 
+/* ---- Skins ---- */
+/* Neon: fondo negro tambien con light-mode activo. Mismo peso que body.light-mode y
+   va despues; el segundo selector (mas especifico) lo asegura aunque cambie el orden. */
+body[data-skin="neon"],
+body.light-mode[data-skin="neon"] {
+  --canvas-bg: #000;
+  --grid-line: #15152b;
+  --border: #1a4a6a;
+}
+
+body[data-skin="neon"] #board {
+  box-shadow: 0 0 24px rgba(0, 240, 255, 0.25);
+}
+
+/* Controles de la esquina por encima del overlay (pausa / game over / inicio),
+   para poder cambiar la skin tambien con el juego detenido */
+.theme-toggle,
+.skin-select {
+  z-index: 2;
+}
+
+.skin-select {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: var(--toggle-bg);
+  border: 1px solid var(--toggle-border);
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-family: 'Courier New', Courier, monospace;
+  color: var(--toggle-text);
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: background 0.25s, color 0.25s, border-color 0.25s;
+}
+
+.skin-select:hover {
+  border-color: #7aa2f7;
+  color: #7aa2f7;
+}
+
+.skin-select option {
+  background: var(--toggle-bg);
+  color: var(--toggle-text);
+}
+
 body {
   background: var(--bg);
   color: var(--text);
