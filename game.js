@@ -108,8 +108,8 @@ function clearLines() {
   if (cleared) {
     lines += cleared;
     score += (LINE_SCORES[cleared] || 0) * level;
-    level = Math.floor(lines / 10) + 1;
-    dropInterval = Math.max(100, 1000 - (level - 1) * 90);
+    level = baseLevel + Math.floor(lines / 10);
+    dropInterval = dropIntervalFor(level);
     updateHUD();
   }
 }
@@ -228,19 +228,91 @@ function endGame() {
   overlay.classList.remove('hidden');
 }
 
+// ---- Menú de pausa ----
+const pauseMenu = document.getElementById('pause-menu');
+const pauseMain = document.getElementById('pause-main');
+const pauseControlsView = document.getElementById('pause-controls-view');
+const pauseResumeBtn = document.getElementById('pause-resume-btn');
+const pauseRestartBtn = document.getElementById('pause-restart-btn');
+const pauseControlsBtn = document.getElementById('pause-controls-btn');
+const pauseBackBtn = document.getElementById('pause-back-btn');
+const pauseLevelSelect = document.getElementById('pause-level-select');
+
+let startLevel = 1;      // nivel elegido en el menú: se aplica a la PRÓXIMA partida
+let baseLevel = 1;       // nivel inicial de la partida en curso (se fija en init())
+let pauseView = 'main';  // 'main' | 'controls'
+let levelByKeyboard = false;
+
+function dropIntervalFor(lvl) {
+  return Math.max(100, 1000 - (lvl - 1) * 90);
+}
+
+function blurActive() {
+  const el = document.activeElement;
+  if (el && el !== document.body) el.blur();
+}
+
+function showPauseView(view) {
+  pauseView = view;
+  pauseMain.classList.toggle('hidden', view !== 'main');
+  pauseControlsView.classList.toggle('hidden', view !== 'controls');
+}
+
+function openPauseMenu() {
+  pauseLevelSelect.value = String(startLevel);
+  showPauseView('main');
+  pauseMenu.classList.remove('hidden');
+  // El foco va al contenedor del diálogo (no a un botón): Space/Enter no activan Reanudar
+  // por accidente y Tab llega al primer botón del menú
+  pauseMenu.focus();
+}
+
+function hidePauseMenu() {
+  pauseMenu.classList.add('hidden');
+  showPauseView('main');
+}
+
 function togglePause() {
   if (gameOver) return;
   paused = !paused;
   if (!paused) {
+    blurActive();
+    hidePauseMenu();
     lastTime = performance.now();
     loop(lastTime);
   } else {
     cancelAnimationFrame(animId);
-    overlayTitle.textContent = 'PAUSA';
-    overlayScore.textContent = '';
-    overlay.classList.remove('hidden');
+    openPauseMenu();
   }
 }
+
+pauseResumeBtn.addEventListener('click', () => {
+  if (paused) togglePause();
+});
+
+pauseRestartBtn.addEventListener('click', () => {
+  blurActive();
+  init();
+});
+
+pauseControlsBtn.addEventListener('click', () => {
+  pauseMenu.focus();
+  showPauseView('controls');
+});
+
+pauseBackBtn.addEventListener('click', () => {
+  pauseMenu.focus();
+  showPauseView('main');
+});
+
+// Con mouse, el select pierde el foco al elegir; con teclado lo conserva para poder
+// recorrer los valores con las flechas (al cerrar el menú se desenfoca igual).
+pauseLevelSelect.addEventListener('pointerdown', () => { levelByKeyboard = false; });
+pauseLevelSelect.addEventListener('keydown', () => { levelByKeyboard = true; });
+pauseLevelSelect.addEventListener('change', () => {
+  startLevel = Number(pauseLevelSelect.value) || 1;
+  if (!levelByKeyboard) pauseMenu.focus();
+});
 
 function loop(ts) {
   const dt = ts - lastTime;
@@ -263,22 +335,40 @@ function init() {
   board = createBoard();
   score = 0;
   lines = 0;
-  level = 1;
+  baseLevel = startLevel;
+  level = baseLevel;
   paused = false;
   gameOver = false;
-  dropInterval = 1000;
+  dropInterval = dropIntervalFor(level);
   dropAccum = 0;
   lastTime = performance.now();
   next = randomPiece();
   spawn();
   updateHUD();
   overlay.classList.add('hidden');
+  hidePauseMenu();
   cancelAnimationFrame(animId);
   animId = requestAnimationFrame(loop);
 }
 
 document.addEventListener('keydown', e => {
-  if (e.code === 'KeyP') { togglePause(); return; }
+  if (e.code === 'KeyP' || e.code === 'Escape') {
+    if (e.repeat) return;
+    // En la sub-vista de controles, P/Esc vuelven al menú principal
+    if (paused && pauseView === 'controls') {
+      pauseMenu.focus();
+      showPauseView('main');
+    } else {
+      togglePause();
+    }
+    return;
+  }
+  // Menú abierto: Space/flechas sobre el fondo no deben desplazar la página
+  // (sobre un botón o el select conservan su comportamiento nativo)
+  if (paused && !e.target.closest('button, select') &&
+      ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+    e.preventDefault();
+  }
   if (paused || gameOver) return;
   switch (e.code) {
     case 'ArrowLeft':
